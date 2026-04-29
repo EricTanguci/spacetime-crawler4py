@@ -63,7 +63,7 @@ def is_trap(url):
             return True
     trap_params = ["sort","order","filter","action","do","share","login",
                    "redirect","replytocom","ical","outlook-ical","tribe-bar-date",
-                   "page","subpage","subPage"]
+                   "page","subpage","subPage","idx"]
     for tp in trap_params:
         if tp in query:
             return True
