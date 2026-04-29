@@ -62,7 +62,8 @@ def is_trap(url):
         if re.search(r"\d{4}[-/]\d{2}", path) or re.search(r"\d{4}[-/]\d{2}", query):
             return True
     trap_params = ["sort","order","filter","action","do","share","login",
-                   "redirect","replytocom","ical","outlook-ical","tribe-bar-date"]
+                   "redirect","replytocom","ical","outlook-ical","tribe-bar-date",
+                   "page","subpage","subPage"]
     for tp in trap_params:
         if tp in query:
             return True
@@ -77,7 +78,13 @@ def low_information(text):
 
 def scraper(url, resp):
     links = extract_next_links(url, resp)
-    return [link for link in links if is_valid(link)]
+    filtered = [link for link in links if is_valid(link)]
+
+    if len(unique_pages) % 50 == 0 and len(unique_pages) > 0:
+        save_progress()
+        save_report()
+
+    return filtered
 
 def extract_next_links(url, resp):
     # Implementation required.
