@@ -10,6 +10,8 @@ word_counter = Counter()
 longest_page = ("", 0)
 subdomains = {}
 
+MAX_PAGES_PER_SUBDOMAIN = 200
+
 STOP_WORDS = {
     "a","about","above","after","again","against","all","am","an","and",
     "any","are","aren't","as","at","be","because","been","before","being",
@@ -45,7 +47,7 @@ ALLOWED_EXACT = {
 }
 
 def tokenize(text):
-    return re.findall(r"[a-z0-9]+", text.lower())
+    return re.findall(r"[a-z]{2,}", text.lower())
 
 def is_trap(url):
     parsed = urlparse(url)
@@ -63,7 +65,7 @@ def is_trap(url):
             return True
     trap_params = ["sort","order","filter","action","do","share","login",
                    "redirect","replytocom","ical","outlook-ical","tribe-bar-date",
-                   "page","subpage","subPage","idx"]
+                   "page","subpage","subPage","idx","s%5B%5D","s[]"]
     for tp in trap_params:
         if tp in query:
             return True
@@ -133,6 +135,12 @@ def extract_next_links(url, resp):
     defragged_url, _ = urldefrag(url)
     defragged_url = defragged_url.rstrip("/")
 
+    parsed_check = urlparse(defragged_url)
+    hostname_check = parsed_check.hostname
+    if hostname_check and hostname_check in subdomains:
+        if len(subdomains[hostname_check]) > MAX_PAGES_PER_SUBDOMAIN:
+            return links
+
     global longest_page
     if defragged_url not in unique_pages:
         unique_pages.add(defragged_url)
@@ -197,7 +205,11 @@ def is_valid(url):
             + r"|data|dat|exe|bz2|tar|msi|bin|7z|psd|dmg|iso"
             + r"|epub|dll|cnf|tgz|sha1"
             + r"|thmx|mso|arff|rtf|jar|csv"
-            + r"|rm|smil|wmv|swf|wma|zip|rar|gz)$", parsed.path.lower())
+            + r"|rm|smil|wmv|swf|wma|zip|rar|gz"
+            + r"|apk|img|sql|db|bak|tmp|log|conf|cfg"
+            + r"|war|xml|rss|atom|svg|woff|woff2|ttf|eot"
+            + r"|mpg|flv|odt|ods|odp|bib|r|m|py|java|c|cpp|h"
+            + r"|php|ipynb|json)$", parsed.path.lower())
 
     except TypeError:
         print ("TypeError for ", parsed)
